@@ -93,10 +93,17 @@ class Projeto:
         for alvo, p in regras:
             if p < 1:
                 raise SystemExit("The plate must be 1 or more")
+            a = alvo.strip().strip('"\'').lower()
+            pelo_nome = not re.fullmatch(r"prato\s*\d+", a) and a not in ("tudo", "todos", "todas", "*")
             for c in self.escolhe(alvo):
-                if c["novo"] != p:
+                # um objeto que nao se imprimia (p. ex. a versao alternativa que o autor deixou ao lado da mesa) e
+                # pedido pelo nome ou numero: e para imprimir
+                liga = pelo_nome and c["printable"] == "0"
+                if liga:
+                    c["printable"], c["imprimir"] = "1", True
+                if c["novo"] != p or liga:
                     c["novo"] = p
-                    self.feito.append(f"{c['nome']} -> plate {p}")
+                    self.feito.append(f"{c['nome']} -> plate {p}" + (" (it was not printed: now it is)" if liga else ""))
         self._arruma_mudados()
 
     def um_por_prato(self):
@@ -118,12 +125,13 @@ class Projeto:
     def _arruma_mudados(self):
         for p in sorted({c["novo"] for c in self.itens}):
             cs = self.membros(p)
-            antes = {c["i"] for c in self.itens if c["prato"] == p}
+            antes = {c["i"] for c in self.itens if c["prato"] == p and not c.get("imprimir")}
             if {c["i"] for c in cs} == antes:
                 continue                                  # este prato nao mudou
             grupos = {}
             for c in cs:
-                grupos.setdefault(c["prato"], []).append(c)     # o que veio junto fica arrumado como estava
+                # o que veio junto fica arrumado como estava; o que passa a imprimir-se (estava fora da mesa) e outro grupo
+                grupos.setdefault((c["prato"], bool(c.get("imprimir"))), []).append(c)
             if len(grupos) > 1:
                 self._em_fila(list(grupos.values()))
             self.centra(p, regista=False)
@@ -274,7 +282,8 @@ class Projeto:
         novos, ident = [], 9000
         for velho, q in sorted(mapa.items(), key=lambda kv: kv[1]):
             cs = [c for c in self.itens if c["final"] == q]
-            igual = velho in cab and velho == q and {c["i"] for c in cs} == {c["i"] for c in self.itens if c["prato"] == velho}
+            igual = (velho in cab and velho == q and {c["i"] for c in cs} == {c["i"] for c in self.itens if c["prato"] == velho}
+                     and not any(c.get("imprimir") for c in cs))
             b = cab.get(velho, molde)
             if not igual:
                 b = MINIATURAS.sub("", b)                  # a miniatura ja nao corresponde ao prato
@@ -324,6 +333,8 @@ class Projeto:
             cont["i"] += 1
             t = K.fmt_matriz(transf[cont["i"]])
             tag = m.group(0)
+            if self.itens[cont["i"]].get("imprimir"):
+                tag = re.sub(r'\sprintable="[^"]*"', "", tag).replace("<item ", '<item printable="1" ', 1)
             if 'transform="' in tag:
                 return re.sub(r'transform="[^"]*"', f'transform="{t}"', tag)
             return tag.replace("<item ", f'<item transform="{t}" ', 1)

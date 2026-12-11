@@ -414,6 +414,13 @@ def corrige(exp, ref, dst, proc_diff, fil_diffs, maq_diff, torre, matriz=None, p
                     if isinstance(r, list) and len(r) != len(v):
                         j[key] = v[:2 * k] if len(v) == 2 * nf and len(r) == 2 * k else r
                     continue
+                if isinstance(r, list) and len(r) == k and len(v) > nf and len(v) % nf == 0:
+                    # Bambu Studio 2.x (P2S, H2D...): uma entrada por filamento E por variante de bico (Standard /
+                    # High Flow). A linha de comandos so poe o perfil novo nas primeiras e deixa o resto do original.
+                    # A referencia foi exportada com os mesmos perfis: tem os valores certos, um por filamento.
+                    j[key] = list(r)
+                    relatorio["cortadas"].append(key)
+                    continue
                 if nf == k:
                     continue
                 if key.endswith("_group") and len(v) == nf + 2:
@@ -891,12 +898,19 @@ def adapta(a):
         for p in range(1, mod_f.n_pratos + 1):
             pr = {"n": p, "objetos": [{"nome": c["nome"], "tamanho": [round(v, 1) for v in c["tam"]],
                                        "x": [round(c["llo"][0], 1), round(c["lhi"][0], 1)],
-                                       "y": [round(c["llo"][1], 1), round(c["lhi"][1], 1)]} for c in por_prato.get(p, [])]}
+                                       "y": [round(c["llo"][1], 1), round(c["lhi"][1], 1)],
+                                       "impresso": c["printable"] != "0"} for c in por_prato.get(p, [])]}
             if res and p in res:
                 r = res[p]
                 pr.update({"tempo": r["tempo"], "segundos": r["segundos"], "g": r["g"], "total_g": r["total_g"],
                            "camadas": r["camadas"], "altura": r["altura"], "camada_media": r["camada_media"], "trocas": r["trocas"]})
             rel["pratos"].append(pr)
+        nao_impressos = [c["nome"] for cs in por_prato.values() for c in cs if c["printable"] == "0"]
+        if nao_impressos:
+            rel["notas"].append(f"not printed ({len(nao_impressos)}): " + ", ".join(dict.fromkeys(nao_impressos))
+                                + ". In the original they were off the plates or set not to print (often another version of the "
+                                "model); they stay in the project as they were. pratos.py --mover \"<name>=2\" puts them on a "
+                                "plate and prints them")
         cfg = K.le_config()
         if res and (cfg.get("precos") or cfg.get("preco_hora")):
             cf = cm = 0.0
@@ -970,7 +984,8 @@ def imprime(rel):
     for pr in rel["pratos"]:
         for c in pr["objetos"]:
             print(f"  plate {pr['n']}: {c['nome']}: {c['tamanho'][0]:.1f} x {c['tamanho'][1]:.1f} x {c['tamanho'][2]:.1f} mm "
-                  f"(x {c['x'][0]:.1f}..{c['x'][1]:.1f}, y {c['y'][0]:.1f}..{c['y'][1]:.1f})")
+                  f"(x {c['x'][0]:.1f}..{c['x'][1]:.1f}, y {c['y'][0]:.1f}..{c['y'][1]:.1f})"
+                  + ("" if c.get("impresso", True) else "  [not printed]"))
     if any("tempo" in pr for pr in rel["pratos"]):
         print("SLICED:")
         cores = [f["cor"] for f in rel["filamentos"]]

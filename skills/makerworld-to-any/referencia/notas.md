@@ -27,6 +27,13 @@ The scripts already handle everything marked (auto). After an Anycubic Slicer Ne
 - With fewer filament files than the project had, it only replaces the first ones and leaves the rest as Bambu
   profiles (wrong temperatures, High Flow at 220 C...) -> cut every per-filament list (auto). `*_group` lists are
   [process, filaments..., printer].
+- Bambu Studio 2.x projects for printers with nozzle variants (P2S, H2D...: `filament_extruder_variant`,
+  `filament_self_index`) have one entry per filament **and** per variant (Standard / High Flow), e.g. 10 for 5
+  filaments. The command line drops those two keys, puts the new profiles in the first k entries and leaves the rest
+  from the original -> those lists take the reference project's values, one per filament (auto). The slicer only
+  read the first k, so before 2.3.1 this was a warning ("lists with an unexpected length"), not a wrong print.
+- The Kobra X uses the `nozzle_temperature_HS` of the filament profile as the nozzle temperature (Anycubic PLA Silk:
+  `nozzle_temperature` 220 but `_HS` 230 -> the project gets 230). That's Anycubic's choice, not a mistake.
 - With **more** filament files than the project had, it extends every list (good), but everything that pointed to a
   filament the input didn't have yet goes back to filament 1 -> each object's/part's filament is written again after
   exporting (auto). In `model_settings` the object's filament is always written and the part's only when it differs.
@@ -72,6 +79,10 @@ The scripts already handle everything marked (auto). After an Anycubic Slicer Ne
   the plates that stay, and `escalar.py` multiplies `top_z` when every part on the plate changes size.
 - An object's plate is just its position (the center of its box divided by the step between plates); the slicer
   confirms it through the `<plate>` block.
+- Objects the original had off every plate (a designer's alternative version, beside the bed) come out of the export
+  with `printable="0"` on their `<item>` and in no `<plate>` block: they aren't sliced. The reports count them on the
+  nearest plate with `[not printed]`. `pratos.py --mover` by name or number writes `printable="1"` and puts them in
+  the plate's block; without that, a plate with only those objects fails with "Nothing to be sliced".
 - Real gap: `distancias.py` draws each part's footprint (projection of the triangles, 0.25 mm cells) and measures
   the distance between footprints. Boxes are misleading (a diagonal bar "takes up" the whole plate). It warns below
   2 mm. Needs numpy; without it there is only the warning for overlapping boxes.

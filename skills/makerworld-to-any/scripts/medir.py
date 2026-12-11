@@ -100,7 +100,8 @@ def main():
         for p, cs in sorted(por_prato.items()):
             for c in cs:
                 print(f"plate {p}: {c['nome']}: {c['tam'][0]:.1f} x {c['tam'][1]:.1f} x {c['tam'][2]:.1f} mm "
-                      f"(x {c['llo'][0]:.1f}..{c['lhi'][0]:.1f}, y {c['llo'][1]:.1f}..{c['lhi'][1]:.1f})")
+                      f"(x {c['llo'][0]:.1f}..{c['lhi'][0]:.1f}, y {c['llo'][1]:.1f}..{c['lhi'][1]:.1f})"
+                      + ("  [not printed]" if c["printable"] == "0" else ""))
         avisos = K.avisos_mesa(por_prato, sobreposicao=not distancias.disponivel())
         if distancias.disponivel():
             av, pegadas = distancias.avisos_folgas(mod, por_prato)

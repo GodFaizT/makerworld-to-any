@@ -49,7 +49,8 @@ don't fill it in), the request is what the user wrote together with this command
    clearance between parts and warnings).
 4. Translate the request:
    - "X on one plate and Y on another", "put X on plate 2" → `--mover "X=1;Y=2"` (target = part of the name, the
-     number in the list, or "prato N" for everything on that plate);
+     number in the list, or "prato N" for everything on that plate). An object `[not printed]` (beside the bed in
+     the original) chosen by name or number starts being printed;
    - "one per plate", "each part on its own plate" → `--um-por-prato`;
    - "everything on the same plate", "merge" → `--juntar`;
    - "move the parts apart", "they're touching" → `--afastar 6` (clearance in mm; `--prato N` for one plate only);

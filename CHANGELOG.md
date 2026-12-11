@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.3.1 - 2026-12-10 · P2S / H2D originals and models with a second version beside the bed
+
+- Originals from Bambu Studio 2.x for printers with nozzle variants (P2S, H2D...) no longer give the warning "lists
+  with an unexpected length". Their filament lists have one entry per filament and per nozzle variant (Standard /
+  High Flow); the adapted project now keeps only one per filament, with the Anycubic profile's values. Prints were
+  already right (the slicer only read the first entries); now the project is clean too.
+- Objects the designer left beside the bed (often a second version of the model) show as `[not printed]` in the
+  reports of `adaptar.py` and `medir.py`, and `adaptar.py` adds a note saying which ones they are. Before they were
+  listed on plate 1 as if they printed. The `--json` report has `impresso` for each object.
+- `pratos.py --mover "<name>=2"` on one of those objects puts it on the plate **and prints it**. Before it went onto
+  the plate still set not to print, and slicing failed with "Nothing to be sliced". Moved with `prato N` or `tudo`,
+  it stays not printed.
+
 ## 2.3.0 - 2026-11-27 · Codex (ChatGPT) and Antigravity (Gemini)
 
 - Works in **Codex**, ChatGPT's agent (the ChatGPT app for Windows, the CLI and the IDE extension):

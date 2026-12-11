@@ -247,6 +247,9 @@ What the script does:
   profile`): only mention it if it matters for the result;
 - filaments and colors (with 2+ colors: which color goes in which ACE slot);
 - per plate: what's on it, time, grams (and color changes);
+- objects marked `[not printed]`: the original had them off the plates or set not to print, often another version
+  of the model (e.g. a "fuzzy" or "rounded" variant beside the bed). Say which version prints and offer to put the
+  other on a plate (`pratos.py --mover "<name>=2"`);
 - the report's `note:` lines (material, variable layer heights with the real average height, supports swapped);
 - `ESTIMATED COST`, if the user has prices saved;
 - `WARNINGS` and what to do (doesn't fit the bed, parts touching → `pratos.py --afastar`, colors without an
@@ -275,7 +278,8 @@ python "<skill>/scripts/pratos.py" "<adaptado.3mf>" ["<saida.3mf>"] --mover "cor
 - `--listar`: what's on each plate, numbered, with the clearances between parts and warnings.
 - `--mover "X=1;Y=2"`: target = part of the name, the number in the list, or `prato N` (everything on that plate). A
   plate that doesn't exist yet is created; plates left empty disappear. Parts that came together stay arranged as
-  they were and the group is centered.
+  they were and the group is centered. An object marked `[not printed]` chosen by name or number goes onto the plate
+  and is printed; moved with `prato N` or `tudo` it stays not printed.
 - `--um-por-prato` (one per plate), `--juntar` (all on one plate), `--afastar 6` (minimum clearance in mm,
   `--prato N` for one plate only), `--centrar`.
 - To keep only some plates and delete the rest (e.g. large size on plates 1-2 and small on 3-4):
